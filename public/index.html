@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PerfPilot — AI-powered frontend performance monitoring agent">
+    <title>PerfPilot — Frontend Performance Monitoring Agent</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ── Ambient Background ────────────────────────────────── -->
+<div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- ── Sidebar ───────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+    <!-- Logo -->
+    <div class="sidebar-logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2L28.66 9.5V24.5L16 32L3.34 24.5V9.5L16 2Z" stroke="url(#logoGrad)" stroke-width="1.5" fill="rgba(99,102,241,0.08)"/>
+            <path d="M10 16.5L14 20.5L22 12.5" stroke="url(#logoGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+                <linearGradient id="logoGrad" x1="3" y1="2" x2="29" y2="32">
+                    <stop stop-color="#818cf8"/>
+                    <stop offset="1" stop-color="#22d3ee"/>
+                </linearGradient>
+            </defs>
+        </svg>
+        <span>PerfPilot</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+        <a class="nav-item active" data-section="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            Dashboard
+        </a>
+        <a class="nav-item" data-section="vitals">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Web Vitals
+        </a>
+        <a class="nav-item" data-section="errors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            JS Errors
+        </a>
+        <a class="nav-item" data-section="agent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a4 4 0 014 4c0 1.95-1.4 3.58-3.25 3.93"/>
+                <path d="M8.56 13.44A7 7 0 0012 22a7 7 0 003.44-8.56"/>
+                <circle cx="12" cy="6" r="1"/>
+                <path d="M17 10h.01"/>
+                <path d="M7 10h.01"/>
+                <path d="M12 18v4"/>
+                <path d="M8 22h8"/>
+            </svg>
+            AI Agent
+        </a>
+        <a class="nav-item" data-section="synthetic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            Test URL
+        </a>
+        <a class="nav-item" data-section="comparison">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 20V10"/>
+                <path d="M12 20V4"/>
+                <path d="M6 20V14"/>
+            </svg>
+            Comparison
+        </a>
+        <a class="nav-item" data-section="alerts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+            Alerts
+            <span class="nav-badge" id="alert-badge" style="display: none;">0</span>
+        </a>
+    </nav>
+
+    <!-- Footer -->
+    <div class="sidebar-footer" id="monitoring-status">
+        <span class="status-dot"></span>
+        Live Monitoring
+    </div>
+</aside>
+
+<!-- ── Main Content ──────────────────────────────────────── -->
+<main class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="topbar-title">
+            <h1 id="page-title">Dashboard</h1>
+            <p id="page-subtitle">Real-time performance overview</p>
+        </div>
+
+        <div class="time-range-selector" id="time-range-selector">
+            <button class="tr-btn" data-hours="1">1H</button>
+            <button class="tr-btn" data-hours="6">6H</button>
+            <button class="tr-btn active" data-hours="24">24H</button>
+            <button class="tr-btn" data-hours="168">7D</button>
+            <button class="tr-btn" data-hours="720">30D</button>
+        </div>
+
+        <select class="site-select" id="site-select">
+            <option value="default">Default Site</option>
+        </select>
+
+        <button class="refresh-btn" id="refresh-btn" title="Refresh data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content">
+
+        <!-- ═══ Dashboard Section ═══ -->
+        <section class="content-section active" id="section-dashboard">
+
+            <!-- Score Cards -->
+            <div class="score-cards">
+                <!-- Performance Score -->
+                <div class="score-card">
+                    <div class="card-header">
+                        <span class="card-label">Perf Score</span>
+                        <div class="metric-icon icon-purple">⚡</div>
+                    </div>
+                    <div class="ring-container">
+                        <canvas id="perf-ring"></canvas>
+                    </div>
+                    <div id="perf-score-value" class="card-value" style="text-align:center;">--</div>
+                </div>
+
+                <!-- LCP -->
+                <div class="score-card">
+                    <div class="card-header">
+                        <span class="card-label">LCP</span>
+                        <div class="metric-icon icon-cyan">🎯</div>
+                    </div>
+                    <div id="lcp-value" class="card-value">--</div>
+                    <div class="card-footer">
+                        <span class="status-badge" id="lcp-status">--</span>
+                        <span class="trend-indicator" id="lcp-trend"></span>
+                    </div>
+                </div>
+
+                <!-- CLS -->
+                <div class="score-card">
+                    <div class="card-header">
+                        <span class="card-label">CLS</span>
+                        <div class="metric-icon icon-green">📐</div>
+                    </div>
+                    <div id="cls-value" class="card-value">--</div>
+                    <div class="card-footer">
+                        <span class="status-badge" id="cls-status">--</span>
+                        <span class="trend-indicator" id="cls-trend"></span>
+                    </div>
+                </div>
+
+                <!-- INP -->
+                <div class="score-card">
+                    <div class="card-header">
+                        <span class="card-label">INP</span>
+                        <div class="metric-icon icon-yellow">👆</div>
+                    </div>
+                    <div id="fid-value" class="card-value">--</div>
+                    <div class="card-footer">
+                        <span class="status-badge" id="fid-status">--</span>
+                        <span class="trend-indicator" id="fid-trend"></span>
+                    </div>
+                </div>
+
+                <!-- JS Errors -->
+                <div class="score-card">
+                    <div class="card-header">
+                        <span class="card-label">JS Errors</span>
+                        <div class="metric-icon icon-red">🐛</div>
+                    </div>
+                    <div id="error-count" class="card-value">--</div>
+                    <div class="card-footer">
+                        <span class="status-badge" id="error-status">--</span>
+                        <span class="trend-indicator" id="error-trend"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>Performance Timeline</h3>
+                        <div class="chart-legend">
+                            <span class="chart-legend-item"><span class="chart-legend-dot" style="background:#6366f1"></span> LCP</span>
+                            <span class="chart-legend-item"><span class="chart-legend-dot" style="background:#22d3ee"></span> FCP</span>
+                            <span class="chart-legend-item"><span class="chart-legend-dot" style="background:#f59e0b"></span> TTFB</span>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="timeline-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>CLS Distribution</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="cls-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row -->
+            <div class="bottom-row">
+                <div class="card">
+                    <div class="card-title">
+                        <h3>Slowest Pages</h3>
+                    </div>
+                    <div class="pages-list" id="slowest-pages"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">
+                        <h3>AI Agent Insights</h3>
+                        <span class="live-badge">Live</span>
+                    </div>
+                    <div class="insight-list" id="agent-insights-mini"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ═══ Web Vitals Section ═══ -->
+        <section class="content-section" id="section-vitals">
+            <h2 class="section-title">Core Web Vitals</h2>
+            <div class="vitals-grid" id="vitals-grid"></div>
+            <div class="chart-card" style="margin-top: 24px;">
+                <div class="chart-card-header">
+                    <h3>Vitals Trend</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="vitals-trend-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ JS Errors Section ═══ -->
+        <section class="content-section" id="section-errors">
+            <h2 class="section-title">JavaScript Errors</h2>
+            <div class="errors-summary" id="errors-summary"></div>
+
+            <div class="error-filters">
+                <button class="filter-btn active" data-severity="all">All</button>
+                <button class="filter-btn" data-severity="critical">Critical</button>
+                <button class="filter-btn" data-severity="warning">Warning</button>
+            </div>
+
+            <div class="error-table-wrap">
+                <table class="error-table" id="error-table">
+                    <thead>
+                        <tr>
+                            <th>Severity</th>
+                            <th>Message</th>
+                            <th>Source</th>
+                            <th>Count</th>
+                            <th>Last Seen</th>
+                            <th>Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody id="error-table-body"></tbody>
+                </table>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3>Error Frequency</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="error-freq-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ AI Agent Section ═══ -->
+        <section class="content-section" id="section-agent">
+            <h2 class="section-title">AI Performance Agent</h2>
+            <div class="agent-header">
+                <div class="agent-avatar-wrap">
+                    <div class="agent-avatar">🤖</div>
+                    <div class="agent-avatar-ring"></div>
+                </div>
+                <div class="agent-info">
+                    <h3>PerfPilot AI Agent</h3>
+                    <p>Analyzes your site performance and provides actionable recommendations.</p>
+                </div>
+                <button class="scan-btn" id="run-scan-btn">
+                    ▶ Run Full Scan
+                </button>
+            </div>
+            <div id="agent-results" class="agent-results"></div>
+        </section>
+
+        <!-- ═══ Alerts Section ═══ -->
+        <section class="content-section" id="section-alerts">
+            <h2 class="section-title">Alerts &amp; Notifications</h2>
+            <div class="alerts-list" id="alerts-list"></div>
+        </section>
+
+        <!-- ═══ Comparison Section ═══ -->
+        <section class="content-section" id="section-comparison">
+            <h2 class="section-title">Multi-Site Comparison</h2>
+            <p style="color:var(--text-muted);margin-bottom:24px;">Compare core web vitals and overall performance score across all your monitored domains side-by-side.</p>
+            
+            <div class="card" style="margin-bottom:24px;">
+                <div class="card-title">
+                    <h3>Performance Matrix</h3>
+                </div>
+                <div class="error-table-wrap">
+                    <table class="error-table" id="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Site ID</th>
+                                <th>Perf Score</th>
+                                <th>LCP p75</th>
+                                <th>CLS p75</th>
+                                <th>INP p75</th>
+                                <th>JS Errors</th>
+                                <th>Metric Samples</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>Performance Score Comparison</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="comparison-score-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>Core Web Vitals p75 (LCP vs INP)</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="comparison-vitals-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ Synthetic Section ═══ -->
+        <section class="content-section" id="section-synthetic">
+            <h2 class="section-title">Test a URL (Synthetic Monitor)</h2>
+            <p style="color:var(--text-muted);margin-bottom:24px;">Enter any public URL below. We will use Google PageSpeed Insights to measure its performance live and feed the results to Gemini AI for a custom analysis.</p>
+            
+            <div class="card" style="margin-bottom:24px;">
+                <div style="display:flex; gap:12px;">
+                    <input type="url" id="synthetic-url-input" placeholder="https://example.com" style="flex:1; padding:12px 16px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2); color:#fff; font-size:16px;">
+                    <button id="synthetic-scan-btn" style="padding:12px 24px; border-radius:8px; border:none; background:var(--primary); color:#fff; font-weight:600; cursor:pointer;">Run Live Scan</button>
+                </div>
+            </div>
+
+            <div id="synthetic-loading" style="display:none; text-align:center; padding:40px; color:var(--primary);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin">
+                    <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
+                    <path d="M12 2a10 10 0 0 1 10 10"/>
+                </svg>
+                <p style="margin-top:16px; color:var(--text-muted);">Fetching website HTML & running static performance analysis with Gemini AI... (takes 5-10s)</p>
+            </div>
+
+            <div id="synthetic-results" style="display:none;">
+                <div class="score-cards" id="synthetic-metrics-cards" style="margin-bottom:24px;">
+                    <!-- Populated dynamically -->
+                </div>
+                <div class="card">
+                    <div class="card-title">
+                        <h3>Gemini AI Analysis</h3>
+                        <span class="live-badge">Live</span>
+                    </div>
+                    <div class="agent-results" id="synthetic-ai-response" style="margin-top:0;"></div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- /.content -->
+</main>
+
+<!-- ── Scripts ────────────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/api-client.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

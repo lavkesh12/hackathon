@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PerfPilot — Target Site Demo</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #090a16;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --red: #ef4444;
+            --green: #10b981;
+            --yellow: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient background orbs */
+        .ambient {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.15;
+        }
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: #6366f1;
+            top: -100px;
+            left: -100px;
+        }
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: #a78bfa;
+            bottom: -150px;
+            right: -100px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            padding: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .info-pill {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            border-left: 3px solid var(--accent);
+            padding-left: 12px;
+        }
+
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 580px) {
+            .simulator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 18px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn .btn-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn .btn-desc {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        .btn-lcp:hover { border-color: #22d3ee; }
+        .btn-cls:hover { border-color: var(--green); }
+        .btn-inp:hover { border-color: var(--yellow); }
+        .btn-error:hover { border-color: var(--red); }
+
+        .console-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            min-height: 100px;
+            max-height: 180px;
+            overflow-y: auto;
+            color: #38bdf8;
+            margin-bottom: 24px;
+        }
+
+        .console-line {
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        .console-line.success { color: var(--green); }
+        .console-line.warn { color: var(--yellow); }
+        .console-line.danger { color: var(--red); }
+
+        .footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+        
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Dynamic banner element for layout shift simulation */
+        .shifting-banner {
+            background: linear-gradient(135deg, #a78bfa, #6366f1);
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+
+    <!-- 1. Configure the PerfPilot SDK -->
+    <script>
+        window.PerfPilotConfig = {
+            siteId: 'telemetry-demo-site',
+            endpoint: window.location.origin,
+            debug: true
+        };
+    </script>
+    <!-- 2. Load the PerfPilot SDK -->
+    <script src="sdk/perfpilot-sdk.js" defer></script>
+</head>
+<body>
+
+<div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <header>
+            <span class="info-pill">siteId: telemetry-demo-site</span>
+            <h1>PerfPilot Target Site Demo</h1>
+            <p>This page has the PerfPilot SDK installed. Interact with it below to generate live metrics and errors, and watch them propagate directly to the dashboard!</p>
+        </header>
+
+        <!-- Placeholder for CLS simulation shifts -->
+        <div id="shift-container"></div>
+
+        <h3 class="section-title">Telemetry Simulator</h3>
+        <div class="simulator-grid">
+            <!-- Simulate slow TTFB/LCP -->
+            <button class="btn btn-lcp" id="sim-slow-load">
+                <span class="btn-title">🎯 Simulate Slow Load (LCP)</span>
+                <span class="btn-desc">Delays dynamic text block rendering by 3.5 seconds to spike LCP.</span>
+            </button>
+
+            <!-- Simulate layout shift CLS -->
+            <button class="btn btn-cls" id="sim-shift">
+                <span class="btn-title">📐 Trigger Layout Shift (CLS)</span>
+                <span class="btn-desc">Dynamically inserts layout elements causing layout instability.</span>
+            </button>
+
+            <!-- Simulate slow response / long task INP -->
+            <button class="btn btn-inp" id="sim-long-task">
+                <span class="btn-title">👆 Force Long Task (INP)</span>
+                <span class="btn-desc">Blocks the browser main thread for 400ms to register slow responsiveness.</span>
+            </button>
+
+            <!-- Simulate JS crash exception -->
+            <button class="btn btn-error" id="sim-error">
+                <span class="btn-title">🐛 Throw JS Exception</span>
+                <span class="btn-desc">Triggers an unhandled runtime error to log an exception.</span>
+            </button>
+        </div>
+
+        <h3 class="section-title">Telemetry Sync Logs</h3>
+        <div class="console-box" id="console">
+            <div class="console-line success">[PerfPilot SDK] Loaded successfully! siteId: "telemetry-demo-site"</div>
+            <div class="console-line">[PerfPilot SDK] Monitoring Core Web Vitals & Errors in background...</div>
+        </div>
+
+        <p style="text-align:center;font-size:0.8rem;color:var(--text-muted);">
+            💡 Note: The SDK batch-uploads metrics every 10 seconds or when the page goes hidden (switching tabs).
+        </p>
+
+        <div class="footer">
+            Go back to <a href="/" target="_blank">PerfPilot Dashboard ↗</a> to see results
+        </div>
+    </div>
+</div>
+
+<script>
+    const consoleBox = document.getElementById('console');
+    
+    function log(msg, type = '') {
+        const line = document.createElement('div');
+        line.className = `console-line ${type}`;
+        line.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        consoleBox.appendChild(line);
+        consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    // 1. Simulate Slow Load / LCP
+    document.getElementById('sim-slow-load').addEventListener('click', () => {
+        log('Loading slow content block...', 'warn');
+        setTimeout(() => {
+            const container = document.getElementById('shift-container');
+            const div = document.createElement('div');
+            div.style.background = 'rgba(255,255,255,0.02)';
+            div.style.border = '1px solid rgba(22, 211, 238, 0.3)';
+            div.style.padding = '12px';
+            div.style.borderRadius = '8px';
+            div.style.marginBottom = '16px';
+            div.style.fontSize = '0.85rem';
+            div.style.color = '#22d3ee';
+            div.innerHTML = '<strong>✨ Loaded Block:</strong> Delayed server-rendered content loaded successfully after 3.5s.';
+            container.appendChild(div);
+            log('Dynamic content block loaded (LCP simulated)', 'success');
+        }, 3500);
+    });
+
+    // 2. Trigger CLS Shift
+    document.getElementById('sim-shift').addEventListener('click', () => {
+        log('Simulating layout shift...', 'warn');
+        const container = document.getElementById('shift-container');
+        
+        // Insert a shifting banner without a height reserve
+        const banner = document.createElement('div');
+        banner.className = 'shifting-banner';
+        banner.textContent = '🔥 Urgent Announcement: Page Layout Shifted!';
+        
+        container.insertBefore(banner, container.firstChild);
+        log('Inserted shifted banner (CLS registered)', 'success');
+    });
+
+    // 3. Force Long Task (INP)
+    document.getElementById('sim-long-task').addEventListener('click', () => {
+        log('Starting CPU intensive loop (Blocking thread)...', 'warn');
+        const start = performance.now();
+        // Block thread for 400ms
+        while (performance.now() - start < 420) {
+            // spin loop
+        }
+        log('Main thread unblocked after 420ms (INP registered)', 'success');
+    });
+
+    // 4. Throw JS Exception
+    document.getElementById('sim-error').addEventListener('click', () => {
+        log('Throwing unhandled reference exception...', 'danger');
+        
+        // This will throw a reference error because processStripeTransaction is undefined
+        try {
+            processStripeTransaction();
+        } catch(e) {
+            log(`Thrown runtime error reported: ${e.message}`, 'danger');
+            // Re-throw globally so window.onerror catches it
+            setTimeout(() => { throw e; }, 10);
+        }
+    });
+</script>
+
+</body>
+</html>
